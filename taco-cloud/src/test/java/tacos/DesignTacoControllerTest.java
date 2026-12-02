@@ -74,7 +74,13 @@ public class DesignTacoControllerTest {
     when(ingredientRepository.findById("FLTO")).thenReturn(Optional.of(new Ingredient("FLTO", "Flour Tortilla", Type.WRAP, BigDecimal.valueOf(0.50))));
     when(ingredientRepository.findById("GRBF")).thenReturn(Optional.of(new Ingredient("GRBF", "Ground Beef", Type.PROTEIN, BigDecimal.valueOf(1.50))));
     when(ingredientRepository.findById("CHED")).thenReturn(Optional.of(new Ingredient("CHED", "Cheddar", Type.CHEESE, BigDecimal.valueOf(0.75))));
-    
+
+    // FIX: stub user ให้ design.html (user.fullname) ไม่เจอ null
+    User testUser = new User(
+        "testuser", "pw", "Test User",
+        "1 Main St", "Bangkok", "BK", "10110", "0800000000");
+    when(userRepository.findByUsername("testuser")).thenReturn(testUser);
+
     design = new Taco();
     design.setName("Test Taco");
 

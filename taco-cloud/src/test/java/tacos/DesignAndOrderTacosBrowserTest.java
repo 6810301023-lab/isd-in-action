@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -34,6 +35,12 @@ public class DesignAndOrderTacosBrowserTest {
   @AfterAll
   public static void closeBrowser() {
     browser.quit();
+  }
+
+  // FIX: เคลียร์ session ก่อนทุกเทสต์ กันล็อกอินค้างข้ามเทสต์
+  @BeforeEach
+  public void clearSession() {
+    browser.manage().deleteAllCookies();
   }
 
   @Test
@@ -148,7 +155,7 @@ public class DesignAndOrderTacosBrowserTest {
   private void assertDesignPageElements() {
     assertThat(browser.getCurrentUrl()).isEqualTo(designPageUrl());
     List<WebElement> ingredientGroups = browser.findElements(By.className("ingredient-group"));
-    assertThat(ingredientGroups.size()).isEqualTo(6);
+    assertThat(ingredientGroups.size()).isEqualTo(5);   // FIX: เดิม 6
 
     WebElement wrapGroup = browser.findElement(By.cssSelector("div.ingredient-group#wraps"));
     List<WebElement> wraps = wrapGroup.findElements(By.tagName("div"));

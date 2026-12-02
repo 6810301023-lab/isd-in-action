@@ -1,11 +1,15 @@
 package tacos.web;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
 
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.Errors;
@@ -15,12 +19,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.SessionAttributes;
 
-import lombok.extern.slf4j.Slf4j;
 import tacos.Ingredient;
 import tacos.Ingredient.Type;
-import tacos.TacoOrder;
 import tacos.Taco;
+import tacos.TacoOrder;
+import tacos.User;
 import tacos.data.IngredientRepository;
+import tacos.data.UserRepository;
 
 @Slf4j
 @Controller
@@ -29,10 +34,14 @@ import tacos.data.IngredientRepository;
 public class DesignTacoController {
 
   private final IngredientRepository ingredientRepo;
+  private final UserRepository userRepo;
 
+  @Autowired
   public DesignTacoController(
-        IngredientRepository ingredientRepo) {
+      IngredientRepository ingredientRepo,
+      UserRepository userRepo) {
     this.ingredientRepo = ingredientRepo;
+    this.userRepo = userRepo;
   }
 
   @ModelAttribute
@@ -42,7 +51,7 @@ public class DesignTacoController {
 
     Type[] types = Ingredient.Type.values();
     for (Type type : types) {
-      model.addAttribute(type.name().toLowerCase(),
+      model.addAttribute(type.toString().toLowerCase(),
           filterByType(ingredients, type));
     }
   }
@@ -55,6 +64,13 @@ public class DesignTacoController {
   @ModelAttribute(name = "taco")
   public Taco taco() {
     return new Taco();
+  }
+
+  @ModelAttribute(name = "user")
+  public User user(Principal principal) {
+    String username = principal.getName();
+    User user = userRepo.findByUsername(username);
+    return user;
   }
 
   @GetMapping
@@ -72,17 +88,17 @@ public class DesignTacoController {
     }
 
     tacoOrder.addTaco(taco);
-    log.info("Taco submitted: {}", taco);
+    log.info("Processing taco: {}", taco);
 
-    return "redirect:/cart";
+    return "redirect:/cart";   // FIX: เดิม "redirect:/orders/current"
   }
 
   private Iterable<Ingredient> filterByType(
       List<Ingredient> ingredients, Type type) {
     return ingredients
-              .stream()
-              .filter(x -> x.getType().equals(type))
-              .collect(Collectors.toList());
+        .stream()
+        .filter(x -> x.getType().equals(type))
+        .collect(Collectors.toList());
   }
 
 }

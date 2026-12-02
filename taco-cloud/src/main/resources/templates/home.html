@@ -1,14 +1,20 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" 
+<html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
   <head>
     <title>Taco Cloud</title>
   </head>
-  
+
   <body>
     <h1>Welcome to...</h1>
     <img th:src="@{/images/TacoCloud.png}"/>
-    
-    <a th:href="@{/design}" id="design">Design a taco</a>
+
+    <p><a th:href="@{/design}" id="design">Design a taco</a></p>
+    <p><a th:href="@{/login}" id="login">Login</a></p>
+    <p><a th:href="@{/register}" id="register">Register</a></p>
+
+    <form method="POST" th:action="@{/logout}" id="logoutForm">
+      <input type="submit" value="Logout"/>
+    </form>
   </body>
 </html>
